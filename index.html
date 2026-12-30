@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lume: site e app de código</title>
+<meta name="claude:search" content="Lume é um assistente de IA para programação, com página inicial, app e planos Grátis, Pro e Premium. Você descreve o que quer, recebe o código e pede ajustes em conversa.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0fb;--card:#fff;--ink:#17163a;--soft:#5d5c7e;--line:#d5d7ee;--accent:#4b35d6;--on:#fff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14132b;--card:#1f1e3d;--ink:#eeeefe;--soft:#a9a8cc;--line:#37365e;--accent:#a596ff;--on:#14132b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14132b;--card:#1f1e3d;--ink:#eeeefe;--soft:#a9a8cc;--line:#37365e;--accent:#a596ff;--on:#14132b;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;padding:16px;height:100%}
+section{display:flex;flex-direction:column;gap:10px;min-height:0}
+h1{margin:0;font-size:2rem;line-height:1.05}p{margin:0;color:var(--soft)}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:80px}
+.m{padding:8px 12px;border-radius:12px;background:var(--card);white-space:pre-wrap}.me{align-self:flex-end;background:var(--accent);color:var(--on)}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px}
+button.go,button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#view,#code{flex:1;width:100%;min-height:0;border:1px solid var(--line);border-radius:12px}
+#view{background:#fff}#code{font:13px/1.5 monospace;resize:none}
+[hidden]{display:none!important}
+main:has(#out[hidden]){grid-template-columns:minmax(0,640px);justify-content:center}
+@media(max-width:760px){main{grid-template-columns:1fr;height:auto}#view,#code{flex:none;height:70vh}#log{max-height:40vh}}
+nav{display:flex;align-items:center;gap:8px;padding:10px 16px;height:60px}nav b{display:flex;align-items:center;gap:8px;font-size:1.3rem;margin-right:auto}nav a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:8px}nav a[aria-current=page]{background:var(--accent);color:var(--on)}
+main{height:calc(100% - 60px)}
+.pg{max-width:900px;margin:0 auto;padding:40px 16px}.pg h2{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 16px}
+.cta{display:inline-block;margin-top:24px;background:var(--accent);color:var(--on);padding:12px 22px;border-radius:10px;text-decoration:none}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:24px 0}.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}.plan.best{border:2px solid var(--accent)}.plan h3{margin:0}.plan strong{font-size:2rem}.plan ul{margin:0;padding-left:18px;flex:1}
+</style>
+</head>
+<body>
+<nav><b><svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#3b28c4"/><path d="M28 32 12 50 28 68M72 32 88 50 72 68" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 22Q54 46 68 50Q54 54 50 78Q46 54 32 50Q46 46 50 22Z" fill="#ffc24d"/></svg>Lume</b><a href="#inicio">Início</a><a href="#app">App</a><a href="#planos">Planos</a></nav>
+<div class="pg" id="p-inicio"><h2>Descreva a ideia. A Lume escreve o código.</h2><p>Sites, jogos, calculadoras e scripts, em conversa: peça, copie e ajuste.</p><a class="cta" href="#app">Usar a Lume</a></div>
+<div class="pg" id="p-planos" hidden><h2>Planos</h2><p>As assinaturas ainda não estão à venda.</p><div class="plans">
+<div class="plan"><h3>Grátis</h3><strong>R$ 0</strong><ul><li>5 pedidos por dia</li><li>Códigos simples</li></ul><a class="cta" href="#app">Começar grátis</a></div>
+<div class="plan best"><h3>Pro</h3><strong>R$ 19,99/mês</strong><ul><li>100 pedidos por dia</li><li>Projetos maiores</li><li>Histórico salvo</li></ul><button disabled>Em breve</button></div>
+<div class="plan"><h3>Premium</h3><strong>R$ 49,99/mês</strong><ul><li>500 pedidos por dia</li><li>Tudo do Pro</li><li>Suporte prioritário</li></ul><button disabled>Em breve</button></div>
+</div></div>
+<main id="p-app" hidden>
+<section>
+<h1>Lume</h1>
+<p>Diga o que quer criar. Eu entrego o código.</p>
+<div id="log" aria-live="polite"></div>
+<div class="row" id="ideas"><button>Site para uma cafeteria</button><button>Jogo da cobrinha</button><button>Calculadora bonita</button></div>
+<textarea id="ask" rows="3" aria-label="Seu pedido" placeholder="Ex.: um app de lista de tarefas com tema roxo"></textarea>
+<div class="row"><button class="go" id="send">Criar</button><button id="stop" hidden>Parar</button><button id="undo" disabled>Desfazer</button></div>
+</section>
+<section id="out" hidden>
+<div class="row"><button id="copy">Copiar código</button></div>
+<textarea id="code" aria-label="Código gerado" spellcheck="false"></textarea>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let history=[],ctl=null,ai=null;
+function add(t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d}
+function show(h){$('code').value=h;$('out').hidden=!h}
+ai=async(prompt,{signal})=>{
+ const r=await fetch('/api/gerar',{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify({prompt})});
+ if(!r.ok)throw{code:r.status===429?'rate_limited':'erro'};
+ return r.json();
+};
+async function run(){
+ const q=$('ask').value.trim();if(!q||!ai||ctl)return;
+ add(q,true);$('ask').value='';const st=add('Pensando…');
+ const before=$('code').value;ctl=new AbortController();$('send').disabled=true;$('stop').hidden=false;
+ const prompt=`Você é um programador e designer especialista. Responda em português.
+Entregue APENAS o código, em um único bloco cercado por \`\`\`, sem nenhum texto antes ou depois e sem explicações. Use a linguagem pedida. Se for site, app ou jogo e nenhuma linguagem for pedida, entregue um arquivo HTML completo, com CSS e JS embutidos, responsivo, com design caprichado, sem imagens ou bibliotecas externas. Não use localStorage, alert nem confirm. Mantenha o código enxuto para não ser cortado.
+Se não for um pedido de código, diga em uma frase que você só cria código.
+Pedidos anteriores: ${history.join(' | ')||'nenhum'}
+Código atual:
+${before||'(vazio)'}
+Pedido: ${q}`;
+ try{
+  const r=await ai(prompt,{signal:ctl.signal,modelTier:'complex',cache:false,onText:({text})=>{st.textContent=text.includes('```')?'Escrevendo o código… '+text.length+' caracteres':text}});
+  const m=r.text.match(/```[^\n]*\n([\s\S]*?)```/);
+  st.textContent=m?'Código pronto.':r.text;
+  if(m){history.push(q);undoStack.push(before);$('undo').disabled=false;show(m[1])}
+  else if(r.truncated||r.text.includes('```'))st.textContent='O código ficou grande demais e foi cortado. Peça uma versão mais simples ou em partes.';
+ }catch(e){
+  st.textContent=ctl.signal.aborted?'Parado.':e.code==='rate_limited'?'Você atingiu o limite de hoje. Volte amanhã.':e.code==='not_granted'?'Sem permissão para usar a IA. Recarregue a página e autorize.':'Não deu certo. Tente enviar de novo.';
+  $('ask').value=q;
+ }
+ ctl=null;$('send').disabled=false;$('stop').hidden=true;
+}
+const undoStack=[];
+$('send').onclick=run;
+$('stop').onclick=()=>ctl&&ctl.abort();
+$('undo').onclick=()=>{if(ctl||!undoStack.length)return;show(undoStack.pop());history.pop();$('undo').disabled=!undoStack.length;add('Voltei para a versão anterior.')};
+$('ask').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}};
+$('ideas').onclick=e=>{if(e.target.tagName==='BUTTON'){$('ask').value=e.target.textContent;run()}};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('code').value);b.textContent='Copiado'}catch{$('code').select();b.textContent='Selecionado: copie'}setTimeout(()=>b.textContent='Copiar código',2000)};
+function route(){const v=['app','planos'].includes(location.hash.slice(1))?location.hash.slice(1):'inicio';for(const n of ['inicio','app','planos'])$('p-'+n).hidden=n!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
